@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "playwright-core": "1.56.1",
+    "pyodide": "0.29.3"
+  },
+  "devDependencies": {
+    "prettier": "3.5.3"
+  }
+}

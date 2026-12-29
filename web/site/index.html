@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Explore eighteen island districts, raid weapon stashes, fortify a safehouse and escape dinosaur attacks in this 3D browser survival game.">
+<title>Primal Instinct • Lost Territory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11' fill='%230b1414'/%3E%3Cpath d='M7 56L18 24L35 8 22 32ZM22 56L33 24L50 8 37 32ZM37 56L46 28L60 12 51 35Z' fill='%23ffc253'/%3E%3C/svg%3E">
+<link rel="preload" href="landing.jpg" as="image" fetchpriority="high">
+<style>
+*{box-sizing:border-box}
+html,body{background:#030606;color:#f8f6e7;overflow:hidden;margin:0;height:100%;width:100%;user-select:none;overscroll-behavior:none}
+body{font-family:Arial,Helvetica,sans-serif;display:grid;place-items:center}
+#stage{width:min(100vw,177.77778vh);aspect-ratio:16/9;position:relative;isolation:isolate;container-type:inline-size;outline:none;touch-action:none}
+canvas,#loading{width:100%;height:100%;position:absolute;inset:0;display:block}
+#game:focus{outline:none}
+#hud{pointer-events:none}
+#loading{background:#080f0f url("landing.jpg") center center/cover;display:grid;align-content:center;padding-left:6%;transition:opacity .25s}
+#loading[hidden]{opacity:0;pointer-events:none}
+#masthead{position:absolute;left:6.0625%;top:8%;width:33%;pointer-events:none;filter:drop-shadow(0 .3cqw .6cqw #0007)}
+#brand{display:flex;align-items:center;font-size:1.12cqw;letter-spacing:.45em;color:#ffc253;font-weight:700;gap:1cqw}
+#brand svg{height:3.55cqw;width:3.55cqw;fill:currentColor}
+h1{margin:1.68cqw 0 0}
+h1 svg{display:block;width:95%;height:auto;fill-rule:evenodd}
+#loading{align-content:start;padding-top:29.5cqw}
+#loading[hidden]~#masthead,#chase{display:none}
+#game[data-mode=menu]~#masthead{display:block}
+#game[data-mode=menu]~#chase{display:flex}
+#chase{position:absolute;left:44.9375%;top:55.55%;width:32.75%;height:7.22%;gap:1.15cqw;align-items:center;padding:0 1.36cqw;background:linear-gradient(105deg,#ffce6c,#ffac38);color:#131d19;border:0;border-radius:.2cqw;font:bold 1.42cqw Arial;cursor:pointer;text-transform:uppercase}
+#chase svg{width:2.5cqw;fill:currentColor}
+#chase::after{content:"";margin-left:auto;border:.62cqw solid transparent;border-right:0;border-left:1cqw solid currentColor}
+#chase:hover,#chase:focus-visible{background:#ffde95}
+#chase:focus-visible{outline:3px solid white;outline-offset:3px}
+#game[data-mode=menu]~#hud{background:linear-gradient(0deg,#030c0dd9 0%,#04121388 18%,transparent 41%),linear-gradient(90deg,#020e0f8c,transparent 55%),linear-gradient(180deg,#020e0f87,transparent 24%)}
+@media(prefers-reduced-motion:no-preference){
+  #game[data-mode=menu]~#masthead{animation:arrive 1.65s cubic-bezier(.14,.64,.24,1)}
+  #game[data-mode=menu]~#chase::after{animation:signal .75s ease-in-out 3 alternate}
+  @keyframes arrive{from{opacity:.68;transform:translateY(.95cqw)}}
+  @keyframes signal{to{transform:translateX(.45cqw)}}
+}
+#label{color:#e8ecdf;font-size:1.36cqw;margin:0;line-height:1.45;max-width:44cqw;}
+#track{overflow:hidden;height:.22cqw;width:30cqw;background:#858b7e66;margin-top:1.2cqw}
+#fill{height:100%;background:#ffc253;transform-origin:left;transform:scaleX(.06);transition:transform .35s}
+#retry{background:#ffc253;color:#111b1b;font-weight:bold;border:0;border-radius:3px;font-size:1.35cqw;padding:.8cqw 2cqw;width:max-content;cursor:pointer}
+#display-button{display:none;position:absolute;top:8.7%;right:30%;background:#091311bf;letter-spacing:.035em;font:bold 1.05cqw Arial;color:#fff9e5;padding:.64cqw 1cqw;border:1px solid #ffe7b64d;border-radius:2px;cursor:pointer}
+#game:is([data-mode=menu],[data-mode=pause])~#display-button{display:block}
+#display-button b,#display-panel small{color:#ffc253}
+#display-button:hover{border-color:#ffc253}
+#display-panel{color:#f9f6e9;background:linear-gradient(125deg,#1b2a28,#0c1415);border:1px solid #b9c5b242;border-top:3px solid #ffc253;padding:clamp(16px,3vw,34px);width:min(92vw,440px);box-shadow:0 25px 90px #000b;color-scheme:dark}
+#display-panel::backdrop{background:#020806ba;backdrop-filter:blur(6px)}
+#display-panel small{font-weight:bold;letter-spacing:.2em;font-size:11px}
+#display-panel h2{margin:8px 0 24px;font-size:32px;letter-spacing:-.03em}
+#display-panel label{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-top:1px solid #94a19c45}
+#display-panel input{accent-color:#ffc253;width:19px;height:19px;cursor:pointer}
+#quality{background:#0b1213;color:#fff;border:1px solid #8d968a;padding:8px;min-width:126px;font-size:15px}
+#display-panel p{font-size:14px;color:#c1ccc6;line-height:1.4;margin:0 0 16px}
+#display-panel button{display:block;width:100%;background:#ffc253;color:#0a1916;border:0;padding:13px;font:bold 16px Arial;cursor:pointer;margin-top:14px}
+#resolution{display:block;letter-spacing:.08em;text-transform:uppercase;color:#ffc253;font:bold 12px monospace;margin:6px 0 12px}
+#field-open{display:none;position:absolute;top:8.7%;right:42%;font:700 1.05cqw Arial;color:#151f1b;background:#ffc253;border:1px solid #ffc253;border-radius:2px;padding:.64cqw 1cqw;cursor:pointer}
+#game:is([data-mode=menu],[data-mode=pause],[data-mode=win],[data-mode=lost])~#field-open{display:block}
+#field{--gold:#ffc253;--light:#f6f6e9;--edge:#394844;--soft:#b6c7bf;color:var(--light);width:min(84vw,149vh);aspect-ratio:1.65;max-height:94vh;overflow:auto;container-type:inline-size;background:radial-gradient(ellipse at 78% 5%,#243933 0%,#101f1c 47%,#0b1615 100%);border:1px solid #52645d;padding:0;border-radius:.36vw;box-shadow:0 1rem 4rem #000a}
+#field::backdrop{background:#030a09ba}
+#field header,#field footer,#field nav,#field .bar{display:flex;align-items:center;gap:1cqw}
+#field header,#field footer{padding:1.7cqw 3cqw;justify-content:space-between}
+#field h2{font:800 3.3cqw/1.02 'DIN Condensed',Impact,Arial,sans-serif;letter-spacing:-.02em;color:var(--light);margin:0}
+#field small,#field output{color:var(--gold);font:bold 1.02cqw/1.45 Arial;letter-spacing:.13em;text-transform:uppercase}
+#field output{color:#9ee7c3;letter-spacing:.055em}
+#field nav{border-block:1px solid var(--edge);padding:0 3cqw;background:#08131177;gap:1.5cqw}
+#field button,#field select{cursor:pointer;color:inherit;border-radius:.22cqw;font:bold 1.32cqw/1.2 Arial;background:#23352f;border:1px solid #4f6059;padding:1cqw 1.32cqw;text-align:left}
+#field nav button{border:0;border-radius:0;border-bottom:.28cqw solid transparent;background:none;color:var(--soft);padding:1.22cqw .53cqw}
+#field nav button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#field button:hover,#field button:focus-visible,#field select:hover{background:#324c41;border-color:var(--gold);color:white}
+#field button.selected{background:#29483b;border-color:#6aab89}
+#field button.primary{background:var(--gold);border-color:var(--gold);color:#101c18}
+#field button.primary:hover{background:#ffdd87}
+#field button:disabled{cursor:default;opacity:.45}
+#field .body{padding:1.75cqw 3cqw;min-height:35cqw}
+#field .bar{justify-content:space-between;margin-bottom:1.55cqw}
+#field p,#field label{font:1.28cqw/1.38 Arial;color:#d2ddd5;margin:0;max-width:67cqw}
+#field .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.72cqw}
+#field .grid button{min-height:5.9cqw}
+#field .grid.launch{grid-template-columns:repeat(3,1fr)}
+#field .grid span{font:1.09cqw/1.32 Arial;display:block;color:var(--soft);margin-top:.38cqw}
+#field .primary span{color:#393a2a}
+#field footer{border-top:1px solid var(--edge)}
+#field footer p{font-size:1.14cqw}
+#field .atlas{display:grid;grid-template-columns:32% 1fr;gap:2cqw}
+#field .atlas .grid{grid-template-columns:repeat(3,1fr)}
+#field .atlas .grid button{min-height:4.55cqw;font-size:1.12cqw}
+#field svg{width:100%;background-color:#091b20;background-image:linear-gradient(#5a8f921f 1px,transparent 1px),linear-gradient(90deg,#5a8f921f 1px,transparent 1px);background-size:10% 10%;border:1px solid var(--edge)}
+#game[data-mode=playing][data-optic="1"]{filter:grayscale(1) brightness(2.1) sepia(1) hue-rotate(65deg)}
+#game[data-mode=playing][data-optic="2"]{filter:grayscale(1) contrast(1.35) invert(1)}
+#field{width:min(92vw,163vh);aspect-ratio:1.8;scrollbar-color:#627971 #11201d}
+#field nav{gap:.25cqw;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:4;background:#0c1918}
+#field nav button{font-size:1.12cqw;padding:1cqw .43cqw}
+#field .grid.launch{grid-template-columns:repeat(3,1fr)}
+#field .grid.launch.secondary{grid-template-columns:repeat(4,1fr)}
+#field h3{font:700 1.06cqw/1.45 Arial;letter-spacing:.15em;color:#f8c363;text-transform:uppercase;grid-column:1/-1;margin:1.5cqw 0 .44cqw}
+#field button.signal{background:linear-gradient(120deg,#1d554d,#154444);border:1px solid #6bc6ae;box-shadow:inset .25cqw 0 #8be2c8}
+#field button.signal:hover{background:#235c53}
+#field button.signal span{color:#d4f6eb}
+#field .slot{padding:1.2cqw;min-height:15cqw;background:#152823;border:1px solid #4f6059}
+#field .slot button{font-size:1.15cqw;padding:.65cqw;min-height:2.8cqw;margin:.3cqw}
+#field .slot h3{color:white;font-size:1.3cqw;min-height:3.8cqw;letter-spacing:0;text-transform:none}
+#field .atlas svg{align-self:start}
+#field footer{position:sticky;bottom:0;background:#0b1514;z-index:2;padding-block:1.15cqw}
+#field .body{min-height:26cqw}
+#field .body>p{margin-top:1.2cqw}
+#field button:focus-visible{outline:.21cqw solid #ffd26c;outline-offset:.13cqw}
+#field .bar label:has(select){display:flex;align-items:center;gap:1cqw;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+#field .bar select{border-color:var(--gold);background:#0c1919;color:var(--light);font-size:1.44cqw;min-width:12cqw}
+#field .bar select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#field .custom{color:var(--gold);font:bold 1.21cqw/1.4 Arial;margin:-.3cqw 0 1.15cqw;border-block:1px solid var(--edge)}
+#field .custom summary{cursor:pointer;padding:.82cqw .1cqw}
+#field .custom summary:focus-visible{outline:2px solid var(--gold)}
+#field .custom-options{display:flex;justify-content:space-between;margin:.6cqw 0 1.3cqw}
+#field .custom label{display:flex;align-items:center;font-weight:bold;gap:.5cqw}
+#field .custom input{accent-color:var(--gold);cursor:pointer;width:1.5cqw;height:1.5cqw;margin:0}
+#field .custom .slider{display:grid;grid-template-columns:15cqw 1fr 4.4cqw;gap:1cqw;margin:1cqw 0}
+#field .slider input{width:100%}
+#field .custom p{margin:1cqw 0 1.4cqw;max-width:92cqw;color:var(--soft)}
+#difficulty-button{display:none;position:absolute;left:6.0625%;top:55.55%;width:37.375%;height:7.22%;align-items:center;gap:1.2cqw;padding:0 1.32cqw;background:#0b1818f5;border:.125cqw solid #ffc253;border-radius:.2cqw;cursor:pointer;font:700 1.42cqw/1 Arial;color:#fff9e5;text-transform:uppercase}
+#game:is([data-mode=menu],[data-mode=pause])~#difficulty-button{display:flex}
+#difficulty-button:hover{background:#27352e;border-color:#ffdc89}
+#difficulty-button kbd{border:1px solid #fbf4dbbc;border-radius:.18cqw;padding:.35cqw .74cqw;font:bold 1.06cqw Arial}
+#difficulty-button strong{margin-left:auto;color:#ffc253;letter-spacing:.04em}
+#difficulty-button:after{content:"";width:.65cqw;height:.65cqw;border:solid #ffc253;border-width:0 .16cqw .16cqw 0;transform:translateY(-20%) rotate(45deg);margin:0 .32cqw 0 .1cqw}
+#difficulty-button:focus-visible,#difficulty-panel button:focus-visible{outline:3px solid #fff9de;outline-offset:3px}
+#difficulty-panel{width:min(92vw,460px);max-height:92vh;background:#0c1919;color:#f7f6e9;border:1px solid #495f55;border-top:3px solid #ffc253;padding:clamp(16px,3vw,28px)}
+#difficulty-panel::backdrop{background:#020908c4;backdrop-filter:blur(4px)}
+#difficulty-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+#difficulty-panel h2{font:700 29px Arial;margin:0}
+#difficulty-panel button{background:#172826;border:1px solid #53645a;color:#f7f6e9;border-radius:3px;cursor:pointer;padding:10px 13px;font:bold 14px Arial}
+#difficulty-options{display:grid;gap:10px}
+#difficulty-options button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;text-align:left;font-size:18px;padding:14px 16px}
+#difficulty-options small{font:14px/1.35 Arial;color:#c9d8d2;grid-row:2}
+#difficulty-options button[aria-pressed=true]{border-color:#ffc253;background:#302a1c;color:#ffc253}
+#difficulty-options button[aria-pressed=true]:after{content:"";width:8px;height:16px;transform:rotate(45deg);border:solid currentColor;border-width:0 3px 3px 0;grid-column:2;grid-row:1/3;margin-right:6px}
+#difficulty-panel button:hover{border-color:#ffc253;background:#263c35}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Primal Instinct Lost Territory">
+<span id="notice" role="status" style="position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap"></span>
+<canvas id="game" width="1920" height="1080" tabindex="0" aria-label="3D island. Enter for Island Run, 1 for a T. rex chase, 2 for Raptor Leap, 3 for Fort Sentinel, 4 for modes, 5 for Sandbox, I for pack, Tab for map, WASD to move, mouse to look, E to use, F1 for tips, Escape to pause."></canvas>
+<canvas id="hud" width="1600" height="900" aria-hidden="true"></canvas>
+<div id="loading" role="status">
+<p id="label">Loading the island…</p>
+<div id="track"><div id="fill"></div></div>
+<button hidden id="retry" type="button">Reload game</button>
+</div>
+<div id="masthead">
+<div id="brand"><svg viewBox="0 0 50 43" aria-hidden="true"><path d="M0 43L13 22L19 6L31 0 20 19ZM10 40L23 20L29 4L41 0 30 19ZM20 43L33 22L39 6L50 0 40 19Z"/></svg>LOST TERRITORY</div>
+<h1 aria-label="Primal Instinct">
+<svg viewBox="0 0 442 211" aria-hidden="true">
+<defs>
+<linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#fffef3"/><stop offset="1" stop-color="#e6dfcb"/></linearGradient>
+<path id="letter-n" d="M0 0H19L44 58V0H61V100H42L17 42V100H0Z"/>
+<path id="letter-t" d="M0 0H56V17H38V100H18V17H0Z"/>
+</defs>
+<g fill="url(#ivory)">
+<path d="M0 0H39L52 13V51L39 64H20V100H0ZM20 17V47H30L33 44V20L30 17Z"/>
+<path transform="translate(60)" d="M0 0H40L53 13V48L43 58L57 100H36L24 62H20V100H0ZM20 17V45H30L33 42V20L30 17Z"/>
+<path d="M124 0H144V100H124Z"/>
+<path transform="translate(154)" d="M0 0H23L39 55L55 0H78V100H60V45L45 94H33L18 45V100H0Z"/>
+<path transform="translate(238)" d="M0 100L20 0H47L67 100H46L43 80H24L21 100ZM27 64H40L33.5 22Z"/>
+<path transform="translate(311)" d="M0 0H20V83H49V100H0Z"/>
+<g transform="translate(0 111)">
+<path d="M0 0H20V100H0Z"/>
+<use href="#letter-n" x="29"/>
+<path transform="translate(99)" d="M0 13L13 0H42L55 13V32H36V20L33 17H22L19 20V32L55 61V87L42 100H13L0 87V68H19V80L22 83H33L36 80V68L0 39Z"/>
+<use href="#letter-t" x="161"/>
+<path d="M224 0H244V100H224Z"/>
+<use href="#letter-n" x="253"/>
+<path transform="translate(323)" d="M0 13L13 0H42L55 13V35H36V20L33 17H23L20 20V80L23 83H33L36 80V65H55V87L42 100H13L0 87Z"/>
+<use href="#letter-t" x="386"/>
+</g>
+</g>
+</svg>
+</h1>
+</div>
+<button type="button" id="difficulty-button" aria-haspopup="dialog" aria-controls="difficulty-panel" aria-keyshortcuts="D"><kbd aria-hidden="true">D</kbd> Difficulty <strong>Medium</strong></button>
+<button id="chase" type="button" aria-keyshortcuts="1">
+<svg viewBox="0 0 36 22" aria-hidden="true">
+<path d="M1 9L6 8L10 2H23L28 8L34 10L35 16H32A5 5 0 0 0 22 16H14A5 5 0 0 0 4 16H1ZM12 4L9 8H16V4ZM18 4V8H25L22 4Z" fill-rule="evenodd"/>
+<circle cx="9" cy="16" r="4"/><circle cx="27" cy="16" r="4"/>
+</svg>
+Play T. rex chase
+</button>
+<dialog id="difficulty-panel" aria-labelledby="difficulty-title">
+<header><h2 id="difficulty-title">Difficulty</h2><button type="button" id="difficulty-close">Esc &nbsp; Close</button></header>
+<div id="difficulty-options"></div>
+</dialog>
+<button id="field-open" type="button" aria-haspopup="dialog">F3 &nbsp; Extinction</button>
+<dialog id="field" aria-labelledby="field-title">
+<header><div><small>Lost Territory &nbsp; / &nbsp; Extinction</small><h2 id="field-title">GENESIS</h2></div><output aria-live="polite"></output><button type="button" id="field-close">Esc &nbsp; Close</button></header>
+<nav aria-label="Field desk"></nav>
+<section class="body"></section>
+<footer><p></p><small>F3 &nbsp; / &nbsp; Field desk</small></footer>
+</dialog>
+<button id="display-button" type="button" aria-haspopup="dialog"><b>F2</b> &nbsp; Graphics</button>
+<dialog id="display-panel" aria-labelledby="display-title">
+<form method="dialog">
+<small>LOST TERRITORY &nbsp; / &nbsp; F2</small>
+<h2 id="display-title">Graphics</h2>
+<label>Quality<select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></label>
+<output id="resolution" for="quality"></output>
+<p>Auto adjusts scene resolution and detail as you play. The HUD stays sharp.</p>
+<label>Focus while aiming<input id="focus" type="checkbox" checked></label>
+<label>Motion blur<input id="streak" type="checkbox"></label>
+<button>Done</button>
+</form>
+</dialog>
+</main>
+<script src="lib/pyodide.js"></script>
+<script src="gl.js"></script>
+<script src="hud.js"></script>
+<script src="audio.js"></script>
+<script src="graphics.js"></script>
+<script src="genesis.js"></script>
+<script src="play.js"></script>
+</body></html>

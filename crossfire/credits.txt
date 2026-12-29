@@ -1,0 +1,26 @@
+PRIMAL INSTINCT
+Lost Territory  •  Island Run
+
+Browser expansion with new island districts, field equipment, safehouses, wildlife, vehicles and procedural effects. Based on the Crossfire project.
+
+Tyrannosaur model and textures adapted from Animated T-Rex Dinosaur Biting Attack Loop by LasquetiSpice.
+https://sketchfab.com/3d-models/animated-t-rex-dinosaur-biting-attack-loop-5bbcadb7d9274843abb5ada35767dba1
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Changes include a metallic / roughness material conversion, skeletal data conversion, new locomotion, a chest-constrained jaw catch, lift, shake, ballistic throw and recoil animation, lighting, shading and effects.
+Source asset mirror provided by SceneView
+https://github.com/sceneview/sceneview/blob/main/assets/manifest.json
+
+Crossfire adds seated aiming, firing, reloading and flare throws, six new stereo effects, and adjustments to animal movement, neck and tail poses near walls.
+
+Pursuit adds a charging heave and glancing strike, rollover dynamics, a coupled raptor and driver rig, roadside recovery, collision debris and nine stereo chase effects.
+
+Frontier adds an original coastal landscape and relief map, eight furnished buildings, rally buggy, open 4×4, steering and driver animation, tyre spray, island wildlife and procedural stereo vehicle sounds.
+
+The five new animal meshes, campaign locations, helicopter, weapons and animations were built for Apex. The quarry, rock terraces, spillways, canopy, catwalks and industrial equipment are custom 3D geometry. The water uses mirrored rendering of the live scene. The original skinned survivor, gear, motion, particles and stereo foley were created for Primal Instinct.
+
+Runtime components include CPython 3.12, NumPy, Pillow, ModernGL and glcontext.
+The unmodified pygame-ce library is used under the GNU Lesser General Public License 2.1.
+Library source https://github.com/pygame-community/pygame-ce/tree/2.5.9
+See the licenses folder for license notices. The source project permits rebuilding with a replacement pygame-ce library.
